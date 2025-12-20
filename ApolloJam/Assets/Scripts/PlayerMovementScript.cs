@@ -2,19 +2,47 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.InputSystem;
 
 public class PlayerMovementScript : MonoBehaviour
 {
+    [SerializeField] PlayerObject playerID;
     private Rigidbody rb;
-    // Start is called before the first frame update
+    private Vector2 moveInputs;
+    [SerializeField] InputActionAsset inputs;
+    private InputAction movementInputs;
+    
+
+
     void Awake()
     {
         rb = gameObject.GetComponent<Rigidbody>();
+        rb.AddForce(new Vector3(), ForceMode.Acceleration);
+        movementInputs = inputs.FindAction("Move");
     }
 
     // Update is called once per frame
     void Update()
     {
-        
+        moveInputs = movementInputs.ReadValue<Vector2>();
+
+        var moveDirection = new Vector3();
+
+        moveDirection.x = moveInputs.x * Mathf.Sin((playerID.yRotation + 90)  * Mathf.Deg2Rad) + moveInputs.y * Mathf.Sin(playerID.yRotation  * Mathf.Deg2Rad);
+        moveDirection.z = moveInputs.x * Mathf.Cos((playerID.yRotation + 90)  * Mathf.Deg2Rad) + moveInputs.y * Mathf.Cos(playerID.yRotation  * Mathf.Deg2Rad);
+
+        moveDirection.Normalize();
+
+        rb.AddForce(moveDirection, ForceMode.Acceleration);
+    }
+
+    public void OnEnable()
+    {
+        inputs.FindActionMap("SpeedRunner").Enable();
+    }
+
+    public void DisableInputSystem()
+    {
+        inputs.FindActionMap("SpeedRunner").Disable();
     }
 }
