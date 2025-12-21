@@ -354,9 +354,11 @@ MonoBehaviour:
   Camera: {fileID: 963194225}
   inputs: {fileID: -944628639613478452, guid: 3bf7d8f207bd8324288544030cf14e0f, type: 3}
   moveSpeed: 1.5
+  jumpPower: 6
   trippingSpeedThreshold: 5
   facePlantHeight: 0.5
-  wallBumpThreshold: 0.2
+  wallBumpThreshold: 2
+  wallBumpForce: 1
   recoveryThreshold: 2
   recoverySpeed: 1
 --- !u!54 &703371070
@@ -492,6 +494,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playerID: {fileID: 11400000, guid: 84d028dd6f8669143a926d66e5e7d27f, type: 2}
+  timeToConcuss: 0.2
 --- !u!1 &1010297481
 GameObject:
   m_ObjectHideFlags: 0

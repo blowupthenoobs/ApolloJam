@@ -5,7 +5,9 @@ using UnityEngine;
 public class PlayerCameraScript : MonoBehaviour
 {
     [SerializeField] PlayerObject playerID;
-
+    
+    private bool concussing;
+    [SerializeField] float timeToConcuss;
 
     
     void Awake()
@@ -20,19 +22,40 @@ public class PlayerCameraScript : MonoBehaviour
 
         var rot = transform.rotation.eulerAngles;
 
-        rot.x -= mouseMovement.y;
-        rot.y += mouseMovement.x;
 
-        if(rot.y < 0)
-            rot.y += 360;
+        if(!concussing)
+        {
+
+            rot.x -= mouseMovement.y;
+            rot.y += mouseMovement.x;
+
+            if(rot.y < 0)
+                rot.y += 360;
+            
+            // transform.rotation = Quaternion.Euler(rot);
+            // playerID.yRotation = rot.y;
+
+
+            playerID.yRotation = rot.y;
+
+            rot.y = 0;
+            transform.localRotation = Quaternion.Euler(rot);
+        }
+    }
+
+    public IEnumerator ConcussHead()
+    {
+        concussing = true;
+        var rot = transform.rotation.eulerAngles;
+        var rotSpeed = (rot.x + 90) / timeToConcuss;
         
-        // transform.rotation = Quaternion.Euler(rot);
-        // playerID.yRotation = rot.y;
+        while(((transform.rotation.eulerAngles.x + 90) % 360) > 2)
+        {
+            rot.x = Mathf.MoveTowards(rot.x, -90, rotSpeed * Time.deltaTime);
+            transform.rotation = Quaternion.Euler(rot);
+            yield return null;
+        }
 
-
-        playerID.yRotation = rot.y;
-
-        rot.y = 0;
-        transform.localRotation = Quaternion.Euler(rot);
+        concussing = false;
     }
 }

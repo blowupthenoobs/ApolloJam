@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.InputSystem;
+using Unity.VisualScripting;
 
 public class PlayerMovementScript : MonoBehaviour
 {
@@ -13,13 +14,19 @@ public class PlayerMovementScript : MonoBehaviour
     private Vector2 moveInputs;
     [SerializeField] InputActionAsset inputs;
     private InputAction movementInputs;
+    private InputAction jumpInput;
 
     [SerializeField] float moveSpeed;
+    [SerializeField] float jumpPower;
     private float originalHeight;
+
     [Header("Tripping Variables")]
     [SerializeField] float trippingSpeedThreshold;
     [SerializeField] float facePlantHeight;
+
+    [Header("Wall Bang Variables")]
     [SerializeField] float wallBumpThreshold;
+    [SerializeField] float wallBumpForce;
 
     [Header("Recovery Variables")]
     [SerializeField] float recoveryThreshold;
@@ -27,6 +34,8 @@ public class PlayerMovementScript : MonoBehaviour
     private bool tripping;
     
     private Vector3 oldVelocity;
+    private List<GameObject> groundsTouched = new List<GameObject>();
+    private bool isJumping;
 
 
     void Awake()
@@ -35,6 +44,7 @@ public class PlayerMovementScript : MonoBehaviour
         hitBox = gameObject.GetComponent<CapsuleCollider>();
 
         movementInputs = inputs.FindAction("Move");
+        jumpInput = inputs.FindAction("Jump");
         originalHeight = hitBox.height;
     }
 
@@ -64,7 +74,10 @@ public class PlayerMovementScript : MonoBehaviour
                 var hitHeight = hitBox.center;
                 hitHeight.y = (originalHeight - hitBox.height) / 2;
                 hitBox.center = hitHeight;
-            }    
+            }
+
+            if(jumpInput.IsPressed())
+                Jump();
         }
         else if(rb.velocity.magnitude < recoveryThreshold)
         {
@@ -74,14 +87,29 @@ public class PlayerMovementScript : MonoBehaviour
         oldVelocity = rb.velocity;
     }
 
-    public void HeadBonk()
+    private void Jump()
     {
-        
+        var raycastOrigin = transform.position + hitBox.center;
+        raycastOrigin.y -= hitBox.height * 0.5f;
+
+        if(groundsTouched.Count > 0 && !isJumping)
+        {
+            isJumping = true;
+            rb.AddForce(Vector3.up * jumpPower * (hitBox.height / originalHeight), ForceMode.Impulse);
+        }
     }
 
-    public void Trip()
+    public void HeadBonk(Vector3 bonkDirection)
     {
-        if(oldVelocity.magnitude > trippingSpeedThreshold)
+        StartCoroutine(Camera.GetComponent<PlayerCameraScript>().ConcussHead());
+        rb.AddForce(bonkDirection * wallBumpForce * oldVelocity.magnitude, ForceMode.Impulse);
+        oldVelocity = rb.velocity;
+        Trip(true);
+    }
+
+    public void Trip(bool ignoreThreshold = false)
+    {
+        if(oldVelocity.magnitude > trippingSpeedThreshold || ignoreThreshold)
         {
             hitBox.height = facePlantHeight;
 
@@ -92,7 +120,6 @@ public class PlayerMovementScript : MonoBehaviour
             tripping =  true;
             rb.velocity = oldVelocity;
         }
-        
     }
 
     public void RecoverControl()
@@ -107,9 +134,20 @@ public class PlayerMovementScript : MonoBehaviour
             RaycastHit hit;
             if(Physics.Raycast(Camera.transform.position, transform.forward, out hit, wallBumpThreshold))
             {
-                Debug.Log("Hit your head");
+                HeadBonk(collision.GetContact(0).normal);
             }
         }
+        else
+        {
+            groundsTouched.Add(collision.gameObject);
+            isJumping = false;
+        }
+    }
+
+    public void OnCollisionExit(Collision collision)
+    {
+        if(groundsTouched.Contains(collision.gameObject))
+            groundsTouched.RemoveAt(groundsTouched.IndexOf(collision.gameObject));
     }
 
     public void OnEnable()
