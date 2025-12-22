@@ -23,7 +23,7 @@ public class PlayerCameraScript : MonoBehaviour
         var rot = transform.rotation.eulerAngles;
 
 
-        if(!concussing)
+        if(!concussing && !GameManagerScript.Instance.freezeGame)
         {
 
             rot.x -= mouseMovement.y;

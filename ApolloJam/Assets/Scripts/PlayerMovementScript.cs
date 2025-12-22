@@ -25,7 +25,8 @@ public class PlayerMovementScript : MonoBehaviour
     [SerializeField] float facePlantHeight;
 
     [Header("Wall Bang Variables")]
-    [SerializeField] float wallBumpThreshold;
+    [SerializeField] float wallBumpSpeedThreshold;
+    [SerializeField] float wallBumpDistThreshold;
     [SerializeField] float wallBumpForce;
 
     [Header("Recovery Variables")]
@@ -101,10 +102,14 @@ public class PlayerMovementScript : MonoBehaviour
 
     public void HeadBonk(Vector3 bonkDirection)
     {
-        StartCoroutine(Camera.GetComponent<PlayerCameraScript>().ConcussHead());
-        rb.AddForce(bonkDirection * wallBumpForce * oldVelocity.magnitude, ForceMode.Impulse);
-        oldVelocity = rb.velocity;
-        Trip(true);
+        if(oldVelocity.magnitude > wallBumpSpeedThreshold)
+        {
+            StartCoroutine(Camera.GetComponent<PlayerCameraScript>().ConcussHead());
+            rb.AddForce(bonkDirection * wallBumpForce * oldVelocity.magnitude, ForceMode.Impulse);
+            oldVelocity = rb.velocity;
+            Trip(true);
+        }
+        
     }
 
     public void Trip(bool ignoreThreshold = false)
@@ -132,7 +137,7 @@ public class PlayerMovementScript : MonoBehaviour
         if(collision.GetContact(0).normal.y < .2)
         {
             RaycastHit hit;
-            if(Physics.Raycast(Camera.transform.position, transform.forward, out hit, wallBumpThreshold))
+            if(Physics.Raycast(Camera.transform.position, transform.forward, out hit, wallBumpDistThreshold))
             {
                 HeadBonk(collision.GetContact(0).normal);
             }
