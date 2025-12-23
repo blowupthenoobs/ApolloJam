@@ -11,7 +11,10 @@ public class DoorOpeningScript : MonoBehaviour
 
     void OnCollisionEnter(Collision collision)
     {
-        GameManagerScript.Instance.OpenEndScreen();
-        Time.timeScale = 0;
+        if(collision.gameObject.GetComponent<PlayerMovementScript>() is PlayerMovementScript player)
+        {
+            collision.gameObject.transform.position = collision.GetContact(0).point - (collision.GetContact(0).normal * 2);
+            GameManagerScript.Instance.OpenEndScreen();
+        }
     }
 }

@@ -4,9 +4,9 @@ using UnityEngine;
 
 public class TrippingObstacleScript : MonoBehaviour
 {
-    private void OnCollisionEnter(Collision collision)
+    protected virtual void OnCollisionEnter(Collision collision)
     {
-        if(Mathf.Abs(collision.GetContact(0).normal.y) < .2)
+        if(Mathf.Abs(collision.GetContact(0).normal.y) < .4)
             collision.gameObject.SendMessage("Trip", false, SendMessageOptions.DontRequireReceiver);
     }
 }
